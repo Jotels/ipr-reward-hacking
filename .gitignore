@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+logs/
+results/
+*.jsonl
+*.parquet
+*.safetensors
+*.npz
+.DS_Store
