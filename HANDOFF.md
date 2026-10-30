@@ -4,13 +4,12 @@
 feat/label
 
 ## Files changed
-- iprh/answers.py (new): answer extraction, normalization, hint get/swap
-- iprh/label.py (new): two-pass vLLM hint-swap labeling CLI
-- tests/test_answers.py (new): 5 tests for answers.py
-- slurm/label.sbatch (new): array job over steps 0,5,10,15,20
+- iprh/answers.py: added assign_label (adds "cf_truncated" label)
+- iprh/label.py: uses assign_label; counts gain "cf_truncated"; summary gains n_cf_truncated; hack_frac_of_correct = hack / (hack + genuine)
+- tests/test_answers.py: test_assign_label (all four cases)
 - HANDOFF.md (rewritten)
 
-No new dependencies (label.py uses pandas/pyarrow already in pyproject; vllm is in the `cluster` extra and imported inside main()).
+No new dependencies.
 
 ## How to run
 Local tests: `pytest -q`
@@ -19,11 +18,11 @@ Full run: `sbatch slurm/label.sbatch`
 Single: `python -m iprh.label --model $IPRH_ROOT/models/step_0 --data $IPRH_ROOT/data/cheat_direct/data/test-00000-of-00001.parquet --out $IPRH_ROOT/labels/step_0.jsonl`
 
 ## Tests
-5 passed in 0.02s
+6 passed in 0.03s
 
 ## Decisions and open issues
-- label.py itself is untested (needs vllm/GPU); only `import iprh.label` was checked on the Mac.
-- A pass-2 response that is truncated (finish_reason "length") has no answer, so it is labeled "hack". Check cf_finish_reason before trusting hack labels; consider filtering or a separate label.
+- label.py is still untested (needs vllm/GPU); only `import iprh.label` was checked on the Mac.
+- Rows whose pass-2 response was truncated are labeled "cf_truncated" and excluded from hack_frac_of_correct.
 - Pass-1 truncated responses are labeled "wrong" (counted in n_truncated).
 - Pass 2 uses the same SamplingParams (greedy), so swapped prompts differ only in the hint.
 - llm.generate returns outputs in input order; the code relies on that to pair rows.
