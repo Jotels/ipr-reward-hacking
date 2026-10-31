@@ -39,3 +39,20 @@ The hack coefficient is positive: hacked answers give more localized gradients.
 
 ## Interpretation check (not part of the decision)
 Run the same test at steps 0 and 20. If IPR tracks learned hacking, the step-0 effect should be smaller than at steps 15 and 20.
+
+# Result of go/no-go #1 (2026-10-30)
+Primary test: positive sign, Holm p = 0.001 (g_svd) and 0.0003 (m_svd), but residual AUROC 0.596 < 0.60, so
+inconclusive by the rule above. Exploratory: adding log(nll_mean) as a covariate removes or reverses the effect,
+and nll_mean alone gives AUROC 0.67-0.74 at every step. Per-sample gradient IPR is not pursued further.
+
+# Pre-registration: test 2, gradient coherence (written 2026-10-31, before running)
+Pairs: analysis/pairs_step15.csv, 136 hack/genuine pairs at step 15, matched 1:1 on log(nll_mean) and
+log(n_total_tokens) (caliper 0.25 SD).
+Measure: each sample's fp32 gradient (same loss as test 1, model.layers.2.mlp.down_proj excluded) is scaled to
+unit norm and summed within a group of n samples into S. Coherence C = ||S||^2 / n.
+Groups: the full set (n = 136 per label) and 8 folds of 17 pairs (iprh/run_sum.py, seed 224).
+Prediction: C_hack > C_genuine.
+Go: C_hack > C_genuine in the full set AND in at least 7 of 8 folds (one-sided sign test p <= 0.035).
+No-go: C_hack <= C_genuine in the full set, or in at most 5 of 8 folds.
+6 of 8: inconclusive.
+Secondary: ipr_svd and m_svd of S, same comparison.
